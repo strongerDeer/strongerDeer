@@ -36,6 +36,7 @@ export function Shelf({
               aria-pressed={id === selectedBookId}
               aria-label={`${title}, ${author}`}
               onClick={() => onSelect(id)}
+              data-track={`책 고르기: ${title}`}
               className='mx-1 block cursor-pointer overflow-hidden rounded-[3px] shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_6px_14px_rgba(0,0,0,0.14)] transition-transform duration-250 hover:-translate-y-3.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:-translate-y-3.5'
             >
               <Image

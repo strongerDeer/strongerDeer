@@ -47,6 +47,7 @@ export function Banner() {
               variant='solid'
               href='https://page0127.com'
               target='_blank'
+              data-track='page0127 내 책장 만들기'
               className='w-full bg-(--brand)! text-white! md:w-60'
             >
               내 책장 만들어 보기
@@ -54,6 +55,7 @@ export function Banner() {
             <ButtonLink
               href='https://page0127.com/stronger_khj'
               target='_blank'
+              data-track='page0127 서재 보기'
               className='w-full border-(--brand)/30! bg-white! text-(--brand) md:w-60'
             >
               강혜진 개발자의 서재 보기

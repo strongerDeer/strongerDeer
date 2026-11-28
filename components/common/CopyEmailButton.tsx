@@ -49,7 +49,7 @@ export function CopyEmailButton({ emailElementId }: CopyEmailButtonProps) {
   }
 
   return (
-    <Button size='sm' onClick={handleCopy}>
+    <Button size='sm' onClick={handleCopy} data-track='이메일 복사'>
       {/* 바뀐 글자를 스크린 리더도 읽도록 */}
       <span aria-live='polite'>{LABEL[status]}</span>
     </Button>

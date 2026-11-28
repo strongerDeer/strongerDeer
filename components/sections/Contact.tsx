@@ -39,6 +39,7 @@ export function Contact() {
             target='_blank'
             rel='noopener noreferrer'
             size='sm'
+            data-track='GitHub 열기'
           >
             GitHub
           </ButtonLink>

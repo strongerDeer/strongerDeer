@@ -119,6 +119,7 @@ export function Book() {
               <Button
                 size='sm'
                 onClick={voteSelectedBook}
+                data-track='인생 책 투표'
                 disabled={hasVotedSelected}
                 className='mt-2 disabled:opacity-60'
               >
@@ -148,7 +149,12 @@ export function Book() {
             placeholder='예: 클린코드'
             className='min-w-0 flex-1 rounded-xl border border-line bg-background-card px-3.5 py-2.5 text-foreground placeholder:text-foreground-muted'
           />
-          <Button type='submit' variant='solid' size='sm'>
+          <Button
+            type='submit'
+            variant='solid'
+            size='sm'
+            data-track='책 추천하기'
+          >
             추천하기
           </Button>
         </div>
@@ -169,6 +175,7 @@ export function Book() {
         size='sm'
         href='https://page0127.com/stronger_khj'
         target='_blank'
+        data-track='개발자 서재 전체 보기'
       >
         강혜진 개발자 서재 전체 보기 →
       </ButtonLink>

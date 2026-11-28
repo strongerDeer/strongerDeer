@@ -118,6 +118,7 @@ export function Shop() {
           type='button'
           aria-label='그림 처음부터 다시 보기'
           onClick={restartHj}
+          data-track='그림 다시 보기'
           className='relative col-start-1 row-span-4 row-start-1 aspect-square cursor-pointer overflow-hidden rounded-2xl bg-background-soft sm:row-span-1'
         >
           <span className='absolute top-3 left-3 z-10 rounded-lg bg-accent px-2 py-0.5 text-xs font-extrabold text-on-accent'>
@@ -164,6 +165,7 @@ export function Shop() {
               className='flex-1 aria-pressed:border-accent aria-pressed:text-accent'
               aria-pressed={isLiked}
               onClick={toggleLike}
+              data-track='좋아요 누름'
             >
               <Heart isFilled={isLiked} />
               좋아요
@@ -173,6 +175,7 @@ export function Shop() {
               variant='solid'
               aria-busy={cartStatus === 'pending'}
               onClick={addToCart}
+              data-track='장바구니 담기'
             >
               {CART_LABEL[cartStatus]}
             </Button>
