@@ -1,10 +1,15 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { NAV_SECTION_IDS, SECTION_NAV } from '@/data/sectionNav';
 import { useActiveSection } from '@/hooks/useActiveSection';
 import { clamp01 } from '@/lib/motion';
+import {
+  getServerVisitDashboardOpen,
+  getVisitDashboardOpen,
+  subscribeVisitDashboard,
+} from '@/lib/visitDashboardStore';
 import {
   enterSection,
   getVisitEvents,
@@ -34,11 +39,20 @@ export function VisitTracker() {
   // 탭으로 돌아왔을 때 다시 들어갈 섹션 (리스너 안에서 최신 값을 읽으려고 ref에 둔다)
   const activeNavIdRef = useRef(activeNavId);
 
-  // 섹션이 바뀌면 기록. 탭을 떠나 있는 동안은 시간을 세지 않는다
+  // 대시보드를 보는 동안은 뒤에 있는 섹션을 보는 게 아니라서, 섹션 시간을 멈춘다
+  const isDashboardOpen = useSyncExternalStore(
+    subscribeVisitDashboard,
+    getVisitDashboardOpen,
+    getServerVisitDashboardOpen
+  );
+
+  // 섹션이 바뀌거나 대시보드가 열리고 닫힐 때 기록
+  // 섹션 시간은 '탭을 보고 있고, 대시보드가 닫혀 있을 때'만 센다
   useEffect(() => {
     activeNavIdRef.current = activeNavId;
-    if (!document.hidden) enterSection(activeNavId);
-  }, [activeNavId]);
+    const isWatchingPage = !document.hidden && !isDashboardOpen;
+    enterSection(isWatchingPage ? activeNavId : null);
+  }, [activeNavId, isDashboardOpen]);
 
   useEffect(() => {
     // 개발 모드(Strict Mode)에선 effect가 두 번 돌아서, 이미 기록이 있으면 '페이지 열기'를 또 넣지 않는다
@@ -54,8 +68,9 @@ export function VisitTracker() {
 
     const handleVisibilityChange = () => {
       trackEvent(document.hidden ? '탭을 떠남' : '탭으로 돌아옴', 'page');
-      // 떠나면 지금 섹션 시간을 멈추고, 돌아오면 보던 섹션부터 다시 센다
-      enterSection(document.hidden ? null : activeNavIdRef.current);
+      // 떠나면 지금 섹션 시간을 멈추고, 돌아오면 보던 섹션부터 다시 센다 (대시보드가 열려 있으면 계속 멈춤)
+      const isWatchingPage = !document.hidden && !getVisitDashboardOpen();
+      enterSection(isWatchingPage ? activeNavIdRef.current : null);
     };
 
     const sampleScroll = () => {
