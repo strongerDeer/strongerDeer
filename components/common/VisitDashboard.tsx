@@ -9,6 +9,7 @@ import { ScrollJourney } from '@/components/common/ScrollJourney';
 import { SectionStayBars } from '@/components/common/SectionStayBars';
 import { SECTION_NAV } from '@/data/sectionNav';
 import { useNow } from '@/hooks/useNow';
+import { useVisitSummary } from '@/hooks/useVisitSummary';
 import { formatDuration } from '@/lib/formatDuration';
 import {
   closeVisitDashboard,
@@ -16,17 +17,6 @@ import {
   getVisitDashboardOpen,
   subscribeVisitDashboard,
 } from '@/lib/visitDashboardStore';
-import {
-  getScrollSamples,
-  getSectionStay,
-  getServerScrollSamples,
-  getServerSectionStay,
-  getServerVisitEvents,
-  getVisitEvents,
-  MIN_SEEN_MS,
-  stayTimeOf,
-  subscribeVisit,
-} from '@/lib/visitStore';
 
 // 열려 있는 동안 1초마다 숫자를 새로 그린다 (머문 시간이 늘어나는 게 보이게)
 const TICK_MS = 1000;
@@ -71,28 +61,14 @@ export function VisitDashboard() {
 
 function DashboardContent({ onClose }: { onClose: () => void }) {
   const now = useNow(TICK_MS);
-  const events = useSyncExternalStore(
-    subscribeVisit,
-    getVisitEvents,
-    getServerVisitEvents
-  );
-  const sectionStay = useSyncExternalStore(
-    subscribeVisit,
-    getSectionStay,
-    getServerSectionStay
-  );
-  const scrollSamples = useSyncExternalStore(
-    subscribeVisit,
-    getScrollSamples,
-    getServerScrollSamples
-  );
-
-  // 기록을 화면에 보여 줄 숫자로 바꾼다 (저장은 원래 기록만, 숫자는 그릴 때 계산)
-  const seenSectionCount = SECTION_NAV.filter(
-    ({ targetId }) => stayTimeOf(sectionStay, targetId, now) >= MIN_SEEN_MS
-  ).length;
-  const clickCount = events.filter(({ kind }) => kind === 'click').length;
-  const deepestDepth = Math.max(0, ...scrollSamples.map(({ depth }) => depth));
+  const {
+    events,
+    sectionStay,
+    scrollSamples,
+    seenSectionCount,
+    clickCount,
+    deepestDepth,
+  } = useVisitSummary(now);
 
   const tiles = [
     { label: '머문 시간', value: formatDuration(now) },

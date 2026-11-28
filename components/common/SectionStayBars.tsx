@@ -14,6 +14,12 @@ const SCALE_STEPS_MS = [
   30_000, 60_000, 120_000, 300_000, 600_000, 1_800_000, 3_600_000,
 ];
 
+// 가장 오래 머문 시간이 들어가는 가장 작은 눈금 (1시간을 넘으면 그 시간 자체)
+// 간단 체험 카드의 작은 막대도 같은 눈금을 쓴다
+export function pickScaleMs(longestStay: number) {
+  return SCALE_STEPS_MS.find((step) => longestStay <= step) ?? longestStay;
+}
+
 // 섹션별 머문 시간 막대. 막대 길이 = 머문 시간 ÷ 눈금
 export function SectionStayBars({ sectionStay, now }: SectionStayBarsProps) {
   // 1. 장부에서 섹션마다 '지금까지 머문 시간'을 꺼낸다
@@ -23,10 +29,9 @@ export function SectionStayBars({ sectionStay, now }: SectionStayBarsProps) {
     stayTime: stayTimeOf(sectionStay, targetId, now),
   }));
 
-  // 2. 눈금 고르기: 가장 오래 머문 시간이 들어가는 가장 작은 눈금 (1시간을 넘으면 그 시간 자체)
+  // 2. 눈금 고르기
   const longestStay = Math.max(...rows.map(({ stayTime }) => stayTime));
-  const scaleMs =
-    SCALE_STEPS_MS.find((step) => longestStay <= step) ?? longestStay;
+  const scaleMs = pickScaleMs(longestStay);
 
   return (
     <>
