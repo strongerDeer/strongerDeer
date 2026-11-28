@@ -83,6 +83,9 @@ export function enterSection(id: string | null) {
   notify();
 }
 
+// 1초도 안 머문 섹션은 '본 섹션'으로 치지 않는다 (스크롤하며 스쳐 지나간 것)
+export const MIN_SEEN_MS = 1000;
+
 // 그 섹션에 지금까지 머문 시간(ms) = 떠날 때 더해 둔 합계 + 지금 보는 중이면 들어온 뒤 지난 시간
 export function stayTimeOf(stay: SectionStay, id: string, now: number) {
   const saved = stay.totals[id] ?? 0;
