@@ -5,6 +5,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Button } from '@/components/common/Button';
 import { DashboardPanel } from '@/components/common/DashboardPanel';
 import { EventLog } from '@/components/common/EventLog';
+import { ScrollJourney } from '@/components/common/ScrollJourney';
 import { SectionStayBars } from '@/components/common/SectionStayBars';
 import { SECTION_NAV } from '@/data/sectionNav';
 import { useNow } from '@/hooks/useNow';
@@ -131,8 +132,15 @@ function DashboardContent({ onClose }: { onClose: () => void }) {
         ))}
       </dl>
 
-      {/* PC는 두 칸 나란히, 모바일은 한 줄에 하나 */}
+      {/* 스크롤 여정은 가로로 길어야 읽기 쉬워서 한 줄 전체. 아래 두 칸은 PC에서 나란히, 모바일은 한 줄에 하나 */}
       <div className='mt-2.5 grid gap-2.5 sm:grid-cols-2'>
+        <DashboardPanel
+          title='스크롤 여정'
+          hint='들어온 순간을 0초로, 페이지 어디쯤 있었는지예요. 점은 이벤트예요. 선 위에 올려 보세요.'
+          className='sm:col-span-2'
+        >
+          <ScrollJourney samples={scrollSamples} events={events} now={now} />
+        </DashboardPanel>
         <DashboardPanel
           title='섹션별 머문 시간'
           hint='막대가 없으면 아직 안 지나간 곳이에요.'
