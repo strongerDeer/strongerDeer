@@ -568,3 +568,8 @@ body {
     scale: 1;
   }
 }
+
+/* 팝업(dialog)이 열려 있는 동안 뒤 페이지가 스크롤되지 않게 */
+html:has(dialog[open]) {
+  overflow: hidden;
+}

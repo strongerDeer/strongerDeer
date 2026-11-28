@@ -1,10 +1,10 @@
 import { ChartColumn } from 'lucide-react';
 
-import { Button } from '@/components/common/Button';
 import { ButtonLink } from '@/components/common/ButtonLink';
 import { CopyEmailButton } from '@/components/common/CopyEmailButton';
 import { Section } from '@/components/common/Section';
 import { TypingText } from '@/components/common/TypingText';
+import { VisitDashboardButton } from '@/components/common/VisitDashboardButton';
 import { EMAIL } from '@/data/contact';
 
 export function Contact() {
@@ -29,10 +29,10 @@ export function Contact() {
 
         <CopyEmailButton emailElementId='contact-email' />
         <div className='flex flex-wrap gap-2'>
-          <Button size='sm'>
+          <VisitDashboardButton size='sm'>
             <ChartColumn aria-hidden='true' className='size-[1.15em]' />내 방문
             기록 보기
-          </Button>
+          </VisitDashboardButton>
 
           <ButtonLink
             href='https://github.com/strongerDeer'
