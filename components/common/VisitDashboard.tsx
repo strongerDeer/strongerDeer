@@ -3,6 +3,9 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { Button } from '@/components/common/Button';
+import { DashboardPanel } from '@/components/common/DashboardPanel';
+import { EventLog } from '@/components/common/EventLog';
+import { SectionStayBars } from '@/components/common/SectionStayBars';
 import { SECTION_NAV } from '@/data/sectionNav';
 import { useNow } from '@/hooks/useNow';
 import { formatDuration } from '@/lib/formatDuration';
@@ -19,6 +22,7 @@ import {
   getServerSectionStay,
   getServerVisitEvents,
   getVisitEvents,
+  MIN_SEEN_MS,
   stayTimeOf,
   subscribeVisit,
 } from '@/lib/visitStore';
@@ -84,7 +88,7 @@ function DashboardContent({ onClose }: { onClose: () => void }) {
 
   // 기록을 화면에 보여 줄 숫자로 바꾼다 (저장은 원래 기록만, 숫자는 그릴 때 계산)
   const seenSectionCount = SECTION_NAV.filter(
-    ({ targetId }) => stayTimeOf(sectionStay, targetId, now) > 0
+    ({ targetId }) => stayTimeOf(sectionStay, targetId, now) >= MIN_SEEN_MS
   ).length;
   const clickCount = events.filter(({ kind }) => kind === 'click').length;
   const deepestDepth = Math.max(0, ...scrollSamples.map(({ depth }) => depth));
@@ -126,6 +130,19 @@ function DashboardContent({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </dl>
+
+      {/* PC는 두 칸 나란히, 모바일은 한 줄에 하나 */}
+      <div className='mt-2.5 grid gap-2.5 sm:grid-cols-2'>
+        <DashboardPanel
+          title='섹션별 머문 시간'
+          hint='막대가 없으면 아직 안 지나간 곳이에요.'
+        >
+          <SectionStayBars sectionStay={sectionStay} now={now} />
+        </DashboardPanel>
+        <DashboardPanel title='이벤트 기록' hint='최근 것부터'>
+          <EventLog events={events} />
+        </DashboardPanel>
+      </div>
     </div>
   );
 }
