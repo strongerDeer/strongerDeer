@@ -1,14 +1,41 @@
-import { Button } from '@/components/common/Button';
+'use client';
+
+import { pickScaleMs } from '@/components/common/SectionStayBars';
+import { VisitDashboardButton } from '@/components/common/VisitDashboardButton';
 import { DemoCard } from '@/components/sections/demoSections/DemoCard';
+import { SECTION_NAV } from '@/data/sectionNav';
+import { useIsClient } from '@/hooks/useIsClient';
+import { useNow } from '@/hooks/useNow';
+import { useVisitSummary } from '@/hooks/useVisitSummary';
+import { formatDuration } from '@/lib/formatDuration';
+import { openVisitDashboard } from '@/lib/visitDashboardStore';
+import { MIN_SEEN_MS, stayTimeOf } from '@/lib/visitStore';
 
-const KPIS = [
-  { label: '머문 시간', value: '0:00' },
-  { label: '본 섹션', value: '0' },
-  { label: '누른 것', value: '0' },
-];
-const SECTION_COUNT = 9;
+// 미리보기도 1초마다 새로 그린다 (머문 시간이 늘어나는 게 카드에서도 보이게)
+const TICK_MS = 1000;
+// 아직 안 본 섹션 막대도 바닥에 살짝 보이게 하는 최소 높이(%)
+const MIN_BAR_PERCENT = 6;
 
+// 간단 체험 03: 내 방문 대시보드 미리보기 카드. 누르면 큰 대시보드 팝업이 열린다
 export function Dashboard() {
+  const isClient = useIsClient();
+  const tickingNow = useNow(TICK_MS);
+  // 서버가 미리 그린 첫 화면은 0초. 브라우저에서 이어받은 뒤부터 진짜 시간을 쓴다
+  const now = isClient ? tickingNow : 0;
+  const { sectionStay, seenSectionCount, clickCount } = useVisitSummary(now);
+
+  const kpis = [
+    { label: '머문 시간', value: formatDuration(now) },
+    { label: '본 섹션', value: `${seenSectionCount} / ${SECTION_NAV.length}` },
+    { label: '누른 것', value: `${clickCount}번` },
+  ];
+
+  // 섹션마다 머문 시간 → 막대 높이(%). 눈금은 팝업 막대와 같은 규칙
+  const stayTimes = SECTION_NAV.map(({ targetId }) =>
+    stayTimeOf(sectionStay, targetId, now)
+  );
+  const scaleMs = pickScaleMs(Math.max(...stayTimes));
+
   return (
     <DemoCard
       index={3}
@@ -17,13 +44,15 @@ export function Dashboard() {
       title='내 방문 대시보드'
       description='들어온 순간을 0초로 놓고, 지금까지 어디서 얼마나 머물고 뭘 눌렀는지 보여드려요. 어디에도 저장하지 않아요.'
       action={
-        <Button variant='solid' size='sm' className='mt-1.5'>
+        <VisitDashboardButton variant='solid' size='sm' className='mt-1.5'>
           대시보드 열기
-        </Button>
+        </VisitDashboardButton>
       }
     >
       <button
         type='button'
+        onClick={openVisitDashboard}
+        data-track='대시보드 미리보기 열기'
         aria-label='내 방문 대시보드 열기 (실시간 미리보기)'
         className='flex w-full cursor-pointer flex-col gap-3 rounded-2xl border border-transparent bg-background-soft p-4.5 text-left transition hover:border-accent motion-safe:hover:-translate-y-0.5'
       >
@@ -36,7 +65,7 @@ export function Dashboard() {
         </span>
 
         <span aria-hidden='true' className='grid grid-cols-3 gap-2'>
-          {KPIS.map(({ label, value }) => (
+          {kpis.map(({ label, value }) => (
             <span
               key={label}
               className='block rounded-tile bg-background-card px-2.5 py-2'
@@ -51,13 +80,24 @@ export function Dashboard() {
           ))}
         </span>
 
+        {/* 섹션별 머문 시간을 세로 막대로 작게. 1초 이상 본 섹션만 색을 칠한다 */}
         <span aria-hidden='true' className='flex h-12 items-end gap-1'>
-          {Array.from({ length: SECTION_COUNT }, (_, i) => (
-            <span
-              key={i}
-              className='h-[6%] min-h-0.75 flex-1 rounded-t-[3px] bg-line'
-            />
-          ))}
+          {stayTimes.map((stayTime, index) => {
+            const hasStayed = stayTime >= MIN_SEEN_MS;
+            const heightPercent = Math.max(
+              MIN_BAR_PERCENT,
+              (stayTime / scaleMs) * 100
+            );
+            return (
+              <span
+                key={SECTION_NAV[index].targetId}
+                style={{
+                  height: `${hasStayed ? heightPercent : MIN_BAR_PERCENT}%`,
+                }}
+                className={`flex-1 rounded-t-[3px] transition-[height] ${hasStayed ? 'bg-accent' : 'bg-line'}`}
+              />
+            );
+          })}
         </span>
 
         <span className='text-sm font-bold text-accent'>
