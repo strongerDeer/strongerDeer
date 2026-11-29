@@ -149,6 +149,7 @@ export function ResponseTime() {
           <button
             type='button'
             onClick={handlePress}
+            data-track='0.1초 버튼 누름'
             disabled={isFinished}
             aria-busy={phase === 'waiting'}
             className='min-h-14 min-w-55 cursor-pointer rounded-3xl border-2 border-accent bg-background-card px-6 py-3 text-lg font-extrabold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-60 aria-busy:cursor-progress'
@@ -175,12 +176,13 @@ export function ResponseTime() {
             variant='solid'
             size='sm'
             onClick={handleStop}
+            data-track='답답해요 누름'
             disabled={!hasStarted || isFinished}
             className='disabled:opacity-40'
           >
             여기서부터 답답해요!
           </Button>
-          <Button size='sm' onClick={handleReset}>
+          <Button size='sm' onClick={handleReset} data-track='0.1초 다시 하기'>
             다시 하기
           </Button>
         </div>

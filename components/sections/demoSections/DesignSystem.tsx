@@ -195,7 +195,12 @@ export function DesignSystem() {
         </details>
         */}
 
-        <Button size='sm' className='self-start' onClick={resetSettings}>
+        <Button
+          size='sm'
+          className='self-start'
+          onClick={resetSettings}
+          data-track='화면 설정 처음으로'
+        >
           처음 설정으로
         </Button>
       </div>

@@ -8,6 +8,8 @@ import { Footer } from '@/components/common/Footer';
 import { Header } from '@/components/common/Header';
 import { SectionDots } from '@/components/common/SectionDots';
 import { Toaster } from '@/components/common/Toaster';
+import { VisitDashboard } from '@/components/common/VisitDashboard';
+import { VisitTracker } from '@/components/common/VisitTracker';
 import { DISPLAY_SETTINGS_SCRIPT } from '@/lib/displaySettingsScript';
 
 const pretendard = localFont({
@@ -47,6 +49,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {children}
         <Footer />
         <Toaster />
+        <VisitTracker />
+        <VisitDashboard />
       </body>
     </html>
   );

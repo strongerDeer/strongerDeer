@@ -46,7 +46,12 @@ export function BalanceResult({ answers, onRestart }: BalanceResultProps) {
           <em className='text-accent not-italic'>{sameCount}개</em> 겹쳤어요
         </p>
         <p className='text-lg'>{message}</p>
-        <ButtonLink href='#contact' variant='solid' className='mt-1'>
+        <ButtonLink
+          href='#contact'
+          variant='solid'
+          className='mt-1'
+          data-track='결과 들고 인사하기'
+        >
           결과 들고 인사하기
         </ButtonLink>
       </div>
@@ -87,7 +92,11 @@ export function BalanceResult({ answers, onRestart }: BalanceResultProps) {
         </p>
       )}
       <div className='mt-6 flex justify-center'>
-        <Button size='sm' onClick={onRestart}>
+        <Button
+          size='sm'
+          onClick={onRestart}
+          data-track='밸런스 게임 다시 하기'
+        >
           처음부터 다시
         </Button>
       </div>

@@ -135,6 +135,7 @@ export function BalanceGame() {
                 size='sm'
                 disabled={isFirstGame}
                 onClick={goPrev}
+                data-track='밸런스 게임 이전'
                 className='disabled:opacity-40'
               >
                 이전
@@ -144,6 +145,9 @@ export function BalanceGame() {
                 size='sm'
                 disabled={!hasPickedCurrent}
                 onClick={goNext}
+                data-track={
+                  isLastGame ? '밸런스 게임 결과 보기' : '밸런스 게임 다음'
+                }
                 className='disabled:opacity-40'
               >
                 {isLastGame ? '결과 보기' : '다음'}

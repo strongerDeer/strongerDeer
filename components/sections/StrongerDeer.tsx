@@ -164,10 +164,16 @@ export function StrongerDeer() {
           </span>
         </h1>
         <div className='mt-2 flex flex-wrap justify-center gap-2.5'>
-          <ButtonLink href='#balance-game' variant='solid'>
+          <ButtonLink
+            href='#balance-game'
+            variant='solid'
+            data-track='밸런스 게임 시작'
+          >
             밸런스 게임 시작
           </ButtonLink>
-          <ButtonLink href='#shop'>장바구니 담으러 가기</ButtonLink>
+          <ButtonLink href='#shop' data-track='장바구니 담으러 가기'>
+            장바구니 담으러 가기
+          </ButtonLink>
         </div>
         <span
           aria-hidden='true'
