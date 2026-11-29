@@ -1,5 +1,10 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
+import {
+  depthToSectionAxis,
+  sectionAtDepth,
+  useSectionDepths,
+} from '@/hooks/useSectionDepths';
 import { formatDuration } from '@/lib/formatDuration';
 import type { ScrollSample, VisitEvent } from '@/lib/visitStore';
 import { awayPeriodsOf, buildFoldedTimeline } from '@/lib/visitTimeline';
@@ -11,17 +16,13 @@ type ScrollJourneyProps = {
 };
 
 // 그래프 크기: 높이는 고정, 폭은 칸 폭을 재서 맞춘다
-const CHART_HEIGHT = 180;
-// 축 글자가 들어갈 여백 (오른쪽은 '지금 64%' 글자 자리)
-const PADDING = { top: 10, right: 60, bottom: 22, left: 44 };
+const CHART_HEIGHT = 220;
+// 축 글자가 들어갈 여백 (왼쪽은 섹션 이름 자리)
+const PADDING = { top: 10, right: 12, bottom: 22, left: 76 };
 // 마우스 근처 이벤트로 칠 범위: 그래프 폭의 3%
 const NEAR_EVENT_RATIO = 0.03;
-// 세로 눈금: 0 = 맨 위, 1 = 맨 끝
-const DEPTH_TICKS = [
-  { depth: 0, label: '맨 위' },
-  { depth: 0.5, label: '50%' },
-  { depth: 1, label: '맨 끝' },
-];
+// 섹션 칸이 이보다 낮으면(px) 이름을 쓰지 않는다 (글자끼리 겹치지 않게)
+const MIN_SECTION_LABEL_HEIGHT = 13;
 
 // 탭을 떠나 있던 구간은 길이와 상관없이 같은 폭으로 접는다 (8분을 그대로 그리면 스크롤한 부분이 한쪽에 몰림)
 // 접힌 구간 하나 = 그래프 폭의 10%, 여러 개여도 합쳐서 40%를 넘지 않게
@@ -45,6 +46,10 @@ const depthAt = (samples: ScrollSample[], time: number) => {
 // 스크롤 여정: x = 들어온 뒤 시간, y = 페이지 깊이(아래로 갈수록 깊이 내려간 것)
 export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const sectionDepths = useSectionDepths();
+  // 깊이 → 섹션 이름 (섹션 위치를 아직 못 쟀으면 %로)
+  const placeName = (depth: number) =>
+    sectionAtDepth(sectionDepths, depth)?.label ?? toPercent(depth);
   const [width, setWidth] = useState(600);
   // 마우스(손가락)가 가리키는 시간. 그래프 밖이면 null
   const [hoverTime, setHoverTime] = useState<number | null>(null);
@@ -83,7 +88,9 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
   const x = (time: number) =>
     PADDING.left +
     (timeline.toChartTime(time) / timeline.chartTotal) * plotWidth;
-  const y = (depth: number) => PADDING.top + depth * plotHeight;
+  // 세로축은 섹션마다 같은 높이 (depthToSectionAxis 참고)
+  const y = (depth: number) =>
+    PADDING.top + depthToSectionAxis(sectionDepths, depth) * plotHeight;
 
   // 2. 선 그리기: 마지막 점은 '지금'(오른쪽 끝)까지 이어 준다
   const nowDepth = samples.at(-1)?.depth ?? 0;
@@ -127,33 +134,47 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
       <svg
         ref={svgRef}
         role='img'
-        aria-label={`스크롤 여정: ${formatDuration(now)} 동안 가장 깊이 ${toPercent(Math.max(0, ...samples.map(({ depth }) => depth)))}까지 내려갔고, 지금은 ${toPercent(nowDepth)} 위치예요.`}
+        aria-label={`스크롤 여정: ${formatDuration(now)} 동안 가장 깊이 ${placeName(Math.max(0, ...samples.map(({ depth }) => depth)))}까지 내려갔고, 지금은 ${placeName(nowDepth)}에 있어요.`}
         viewBox={`0 0 ${width} ${CHART_HEIGHT}`}
         onPointerMove={handlePointerMove}
         onPointerLeave={() => setHoverTime(null)}
         // 세로 스크롤은 그대로 두고, 가로로 문지르는 건 그래프가 받는다 (모바일)
-        className='block h-45 w-full touch-pan-y overflow-visible'
+        className='block h-55 w-full touch-pan-y overflow-visible'
       >
-        {/* 세로 눈금선 + 이름 */}
-        {DEPTH_TICKS.map(({ depth, label }) => (
-          <g key={depth}>
-            <line
-              x1={PADDING.left}
-              x2={width - PADDING.right}
-              y1={y(depth)}
-              y2={y(depth)}
-              className='stroke-line'
-            />
-            <text
-              x={PADDING.left - 6}
-              y={y(depth) + 4}
-              textAnchor='end'
-              className='fill-foreground-muted text-[11px]'
-            >
-              {label}
-            </text>
-          </g>
-        ))}
+        {/* 세로축 = 섹션. 섹션이 시작하는 깊이에 선을 긋고, 칸 가운데에 이름 */}
+        {sectionDepths.map(({ targetId, label, startDepth }, index) => {
+          const nextStart = sectionDepths[index + 1]?.startDepth ?? 1;
+          const bandTop = y(startDepth);
+          const bandHeight = y(nextStart) - bandTop;
+          return (
+            <g key={targetId}>
+              <line
+                x1={PADDING.left}
+                x2={width - PADDING.right}
+                y1={bandTop}
+                y2={bandTop}
+                className='stroke-line'
+              />
+              {bandHeight >= MIN_SECTION_LABEL_HEIGHT && (
+                <text
+                  x={PADDING.left - 6}
+                  y={bandTop + bandHeight / 2 + 4}
+                  textAnchor='end'
+                  className='fill-foreground-muted text-[11px]'
+                >
+                  {label}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        <line
+          x1={PADDING.left}
+          x2={width - PADDING.right}
+          y1={y(1)}
+          y2={y(1)}
+          className='stroke-line'
+        />
 
         {/* 탭을 떠나 있던 구간 = 회색 띠 */}
         {awayPeriods.map(({ start, end }) => {
@@ -217,12 +238,14 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
         >
           {formatDuration(now)}
         </text>
+        {/* 선 끝(지금 위치) 위에 '지금' */}
         <text
-          x={width - PADDING.right + 8}
-          y={y(nowDepth) + 4}
+          x={width - PADDING.right}
+          y={y(nowDepth) - 8}
+          textAnchor='end'
           className='fill-foreground text-xs font-bold'
         >
-          지금 {toPercent(nowDepth)}
+          지금
         </text>
 
         {/* 가리키는 곳: 세로 점선 + 선 위의 동그라미 */}
@@ -260,7 +283,7 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
           <b>{formatDuration(hoverTime)}</b> ·{' '}
           {hoverAway
             ? `탭을 떠나 있었어요 (${formatDuration(hoverAway.end - hoverAway.start)})`
-            : `깊이 ${toPercent(hoverDepth)}`}
+            : placeName(hoverDepth)}
           {nearEvent && (
             <>
               <br />
