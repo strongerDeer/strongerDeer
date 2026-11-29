@@ -16,7 +16,7 @@ type ScrollJourneyProps = {
 };
 
 // 그래프 크기: 높이는 고정, 폭은 칸 폭을 재서 맞춘다
-const CHART_HEIGHT = 220;
+const CHART_HEIGHT = 160;
 // 축 글자가 들어갈 여백 (왼쪽은 섹션 이름 자리)
 const PADDING = { top: 10, right: 12, bottom: 22, left: 76 };
 // 마우스 근처 이벤트로 칠 범위: 그래프 폭의 3%
@@ -139,7 +139,7 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
         onPointerMove={handlePointerMove}
         onPointerLeave={() => setHoverTime(null)}
         // 세로 스크롤은 그대로 두고, 가로로 문지르는 건 그래프가 받는다 (모바일)
-        className='block h-55 w-full touch-pan-y overflow-visible'
+        className='block h-40 w-full touch-pan-y overflow-visible'
       >
         {/* 세로축 = 섹션. 섹션이 시작하는 깊이에 선을 긋고, 칸 가운데에 이름 */}
         {sectionDepths.map(({ targetId, label, startDepth }, index) => {
