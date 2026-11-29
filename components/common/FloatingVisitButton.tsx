@@ -48,7 +48,11 @@ export function FloatingVisitButton() {
     >
       내 방문 기록
       {clickCount > 0 && (
-        <span className='ml-1.5 rounded-full bg-background px-1.5 text-xs text-foreground tabular-nums'>
+        // key가 누른 횟수라서 숫자가 바뀔 때마다 새로 그려지고, 배지가 한 번 통통 튄다
+        <span
+          key={clickCount}
+          className='ml-1.5 inline-block rounded-full bg-background px-1.5 text-xs text-foreground tabular-nums motion-safe:animate-bounce-once'
+        >
           {clickCount}
           <span className='sr-only'>번 누름</span>
         </span>
