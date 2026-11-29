@@ -112,7 +112,7 @@ function DashboardContent({ onClose }: { onClose: () => void }) {
       <div className='mt-2.5 grid gap-2.5 sm:grid-cols-2'>
         <DashboardPanel
           title='스크롤 여정'
-          hint='들어온 순간을 0초로, 페이지 어디쯤 있었는지예요. 점은 이벤트예요. 선 위에 올려 보세요.'
+          hint='들어온 순간을 0초로, 페이지 어디쯤 있었는지예요. 점은 이벤트, 회색 띠는 탭을 떠나 있던 시간(짧게 접음)이에요.'
           className='sm:col-span-2'
         >
           <ScrollJourney samples={scrollSamples} events={events} now={now} />

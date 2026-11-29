@@ -2,6 +2,7 @@ import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
 import { formatDuration } from '@/lib/formatDuration';
 import type { ScrollSample, VisitEvent } from '@/lib/visitStore';
+import { awayPeriodsOf, buildFoldedTimeline } from '@/lib/visitTimeline';
 
 type ScrollJourneyProps = {
   samples: ScrollSample[];
@@ -21,6 +22,13 @@ const DEPTH_TICKS = [
   { depth: 0.5, label: '50%' },
   { depth: 1, label: '맨 끝' },
 ];
+
+// 탭을 떠나 있던 구간은 길이와 상관없이 같은 폭으로 접는다 (8분을 그대로 그리면 스크롤한 부분이 한쪽에 몰림)
+// 접힌 구간 하나 = 그래프 폭의 10%, 여러 개여도 합쳐서 40%를 넘지 않게
+const FOLD_WIDTH_RATIO = 0.1;
+const MAX_FOLDED_SHARE = 0.4;
+// 회색 띠가 이보다 좁으면(px) '탭 떠남' 글자를 쓰지 않는다
+const MIN_LABEL_WIDTH = 56;
 
 const toPercent = (depth: number) => `${Math.round(depth * 100)}%`;
 
@@ -55,7 +63,26 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
   // 1. 좌표 바꾸기: 시간 → x, 깊이 → y
   const plotWidth = width - PADDING.left - PADDING.right;
   const plotHeight = CHART_HEIGHT - PADDING.top - PADDING.bottom;
-  const x = (time: number) => PADDING.left + (time / now) * plotWidth;
+  // 탭을 떠나 있던 구간을 접어서, 실제로 스크롤한 부분이 넓게 보이게 한다
+  const awayPeriods = awayPeriodsOf(events, now);
+  const awayMs = awayPeriods.reduce(
+    (sum, { start, end }) => sum + (end - start),
+    0
+  );
+  const watchedMs = now - awayMs;
+  // 구간 하나가 그래프에서 차지할 비율
+  const foldRatio = Math.min(
+    FOLD_WIDTH_RATIO,
+    MAX_FOLDED_SHARE / Math.max(1, awayPeriods.length)
+  );
+  // 그 비율이 되도록 접힌 구간의 길이(gap)를 정한다
+  // gap ÷ (본 시간 + 구간 수 × gap) = foldRatio 를 gap에 대해 푼 식
+  const gapMs = (foldRatio * watchedMs) / (1 - awayPeriods.length * foldRatio);
+  const timeline = buildFoldedTimeline(awayPeriods, now, gapMs);
+
+  const x = (time: number) =>
+    PADDING.left +
+    (timeline.toChartTime(time) / timeline.chartTotal) * plotWidth;
   const y = (depth: number) => PADDING.top + depth * plotHeight;
 
   // 2. 선 그리기: 마지막 점은 '지금'(오른쪽 끝)까지 이어 준다
@@ -74,10 +101,19 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
   const handlePointerMove = (event: PointerEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const ratio = (event.clientX - rect.left - PADDING.left) / plotWidth;
-    setHoverTime(Math.min(1, Math.max(0, ratio)) * now);
+    // 화면 위 비율 → 그래프 위 시간 → 실제 시간 (접힌 구간을 거꾸로 풀어 준다)
+    const chartTime = Math.min(1, Math.max(0, ratio)) * timeline.chartTotal;
+    setHoverTime(timeline.toRealTime(chartTime));
   };
 
   const hoverDepth = hoverTime === null ? 0 : depthAt(samples, hoverTime);
+  // 가리킨 시간이 탭을 떠나 있던 구간 안인가
+  const hoverAway =
+    hoverTime === null
+      ? undefined
+      : awayPeriods.find(
+          ({ start, end }) => hoverTime >= start && hoverTime <= end
+        );
   // 가리킨 시간 근처에서 일어난 이벤트 (여러 개면 가장 나중 것)
   const nearEvent =
     hoverTime === null
@@ -118,6 +154,32 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
             </text>
           </g>
         ))}
+
+        {/* 탭을 떠나 있던 구간 = 회색 띠 */}
+        {awayPeriods.map(({ start, end }) => {
+          const bandWidth = x(end) - x(start);
+          return (
+            <g key={start}>
+              <rect
+                x={x(start)}
+                y={PADDING.top}
+                width={bandWidth}
+                height={plotHeight}
+                className='fill-foreground/8'
+              />
+              {bandWidth >= MIN_LABEL_WIDTH && (
+                <text
+                  x={x(start) + bandWidth / 2}
+                  y={PADDING.top + 14}
+                  textAnchor='middle'
+                  className='fill-foreground-muted text-[11px]'
+                >
+                  탭 떠남 {formatDuration(end - start)}
+                </text>
+              )}
+            </g>
+          );
+        })}
 
         <path d={areaPath} className='fill-accent/15' />
         <path
@@ -195,7 +257,10 @@ export function ScrollJourney({ samples, events, now }: ScrollJourneyProps) {
           }}
           className='pointer-events-none absolute top-0 -translate-x-1/2 rounded-lg bg-foreground px-2.5 py-1.5 text-xs whitespace-nowrap text-background'
         >
-          <b>{formatDuration(hoverTime)}</b> · 깊이 {toPercent(hoverDepth)}
+          <b>{formatDuration(hoverTime)}</b> ·{' '}
+          {hoverAway
+            ? `탭을 떠나 있었어요 (${formatDuration(hoverAway.end - hoverAway.start)})`
+            : `깊이 ${toPercent(hoverDepth)}`}
           {nearEvent && (
             <>
               <br />

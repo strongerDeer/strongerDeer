@@ -7,6 +7,10 @@ const MAX_EVENTS = 300;
 // click: 방문자가 누른 것 (data-track) / page: 페이지 열기·탭 떠남처럼 저절로 생긴 것
 export type VisitEventKind = 'click' | 'page';
 
+// 탭을 떠나고 돌아온 기록 이름. 대시보드가 이 이름으로 '탭을 떠나 있던 구간'을 찾으므로 한 곳에서 관리한다
+export const TAB_LEFT_EVENT = '탭을 떠남';
+export const TAB_BACK_EVENT = '탭으로 돌아옴';
+
 export type VisitEvent = {
   id: number; // 같은 이름이 여러 번 쌓여도 목록 key로 구분하려는 번호
   name: string; // 화면에 그대로 보여 줄 이름 (예: '좋아요 누름')
