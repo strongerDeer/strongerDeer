@@ -1,7 +1,10 @@
 'use client';
 
+import { useMemo } from 'react';
+
 import { pickScaleMs } from '@/components/common/SectionStayBars';
 import { VisitDashboardButton } from '@/components/common/VisitDashboardButton';
+import { toEnvironmentRows } from '@/components/common/VisitEnvironmentList';
 import { DemoCard } from '@/components/sections/demoSections/DemoCard';
 import { SECTION_NAV } from '@/data/sectionNav';
 import { useIsClient } from '@/hooks/useIsClient';
@@ -9,12 +12,22 @@ import { useNow } from '@/hooks/useNow';
 import { useVisitSummary } from '@/hooks/useVisitSummary';
 import { formatDuration } from '@/lib/formatDuration';
 import { openVisitDashboard } from '@/lib/visitDashboardStore';
+import { readVisitEnvironment } from '@/lib/visitEnvironment';
 import { MIN_SEEN_MS, stayTimeOf } from '@/lib/visitStore';
 
 // 미리보기도 1초마다 새로 그린다 (머문 시간이 늘어나는 게 카드에서도 보이게)
 const TICK_MS = 1000;
 // 아직 안 본 섹션 막대도 바닥에 살짝 보이게 하는 최소 높이(%)
 const MIN_BAR_PERCENT = 6;
+// 카드에는 자리가 좁아서 환경 중 이 4가지만 보여 준다 (나머지는 팝업에서)
+const CARD_ENVIRONMENT_LABELS = [
+  '기기',
+  '브라우저',
+  '들어온 경로',
+  '들어온 시각',
+];
+const CHIP_CLASS =
+  'flex min-w-0 items-center gap-1.5 rounded-tile bg-background-card px-2.5 py-1.5 text-xs';
 
 // 간단 체험 03: 내 방문 대시보드 미리보기 카드. 누르면 큰 대시보드 팝업이 열린다
 export function Dashboard() {
@@ -23,6 +36,16 @@ export function Dashboard() {
   // 서버가 미리 그린 첫 화면은 0초. 브라우저에서 이어받은 뒤부터 진짜 시간을 쓴다
   const now = isClient ? tickingNow : 0;
   const { sectionStay, seenSectionCount, clickCount } = useVisitSummary(now);
+  // 환경은 브라우저에서만 읽을 수 있어서(window·navigator) 이어받은 뒤 한 번만 읽는다
+  const environmentRows = useMemo(
+    () =>
+      isClient
+        ? toEnvironmentRows(readVisitEnvironment()).filter(({ label }) =>
+            CARD_ENVIRONMENT_LABELS.includes(label)
+          )
+        : null,
+    [isClient]
+  );
 
   const kpis = [
     { label: '머문 시간', value: formatDuration(now) },
@@ -80,6 +103,30 @@ export function Dashboard() {
           ))}
         </span>
 
+        {/* 들어온 환경 칩 4개. 서버가 그린 첫 화면에선 같은 크기의 '확인 중' 칩으로 자리만 잡는다(덜컹임 방지) */}
+        <span aria-hidden='true' className='grid grid-cols-2 gap-1.5'>
+          {environmentRows
+            ? environmentRows.map(({ icon: Icon, label, value }) => (
+                <span key={label} className={CHIP_CLASS}>
+                  <Icon aria-hidden className='size-3.5 shrink-0 text-accent' />
+                  {/* 칩에는 아이콘만 보이니, 화면 낭독기에는 이름도 같이 읽어 준다 */}
+                  <span className='sr-only'>{label}: </span>
+                  {/* 좁은 화면에서 잘리지 않게 말줄임 대신 두 줄로 */}
+                  <span className='min-w-0 leading-snug break-keep'>
+                    {value}
+                  </span>
+                </span>
+              ))
+            : CARD_ENVIRONMENT_LABELS.map((label) => (
+                <span
+                  key={label}
+                  className={`${CHIP_CLASS} text-foreground-muted`}
+                >
+                  확인 중…
+                </span>
+              ))}
+        </span>
+
         {/* 섹션별 머문 시간을 세로 막대로 작게. 1초 이상 본 섹션만 색을 칠한다 */}
         <span
           aria-hidden='true'
@@ -109,6 +156,21 @@ export function Dashboard() {
               );
             })}
           </span>
+        </span>
+        {/* 막대 아래 섹션 짧은 이름. 지금 보는 섹션은 강조색 */}
+        <span aria-hidden='true' className='-mt-2 flex gap-1'>
+          {SECTION_NAV.map(({ targetId, shortLabel }) => (
+            <span
+              key={targetId}
+              className={`flex-1 truncate text-center text-[11px] ${
+                sectionStay.current?.id === targetId
+                  ? 'font-bold text-accent'
+                  : 'text-foreground-muted'
+              }`}
+            >
+              {shortLabel}
+            </span>
+          ))}
         </span>
 
         <span className='text-sm font-bold text-accent'>
