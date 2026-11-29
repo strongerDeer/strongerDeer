@@ -35,9 +35,10 @@ export function SectionStayBars({ sectionStay, now }: SectionStayBarsProps) {
 
   return (
     <>
-      <ol className='flex flex-col gap-1.5'>
+      <ol className='flex flex-col gap-1'>
         {rows.map(({ label, targetId, stayTime }) => {
           const hasStayed = stayTime >= MIN_SEEN_MS;
+          const isCurrent = sectionStay.current?.id === targetId;
           const widthPercent = (stayTime / scaleMs) * 100;
           return (
             // 이름 | 막대 | 시간. 안 본 섹션(1초 미만)은 막대 없이 흐리게
@@ -45,7 +46,15 @@ export function SectionStayBars({ sectionStay, now }: SectionStayBarsProps) {
               key={targetId}
               className={`grid grid-cols-[5.5em_minmax(0,1fr)_3.5em] items-center gap-2 text-sm ${hasStayed ? '' : 'text-foreground-muted'}`}
             >
-              <span className='truncate'>{label}</span>
+              <span className='flex min-w-0 items-center gap-1'>
+                <span className='truncate'>{label}</span>
+                {/* 지금 보는 섹션 = 이름 옆 점 */}
+                {isCurrent && (
+                  <span className='size-1.5 shrink-0 rounded-full bg-accent'>
+                    <span className='sr-only'>(지금 보는 곳)</span>
+                  </span>
+                )}
+              </span>
               <span
                 aria-hidden='true'
                 className='h-2.5 overflow-hidden rounded-sm bg-background-soft'

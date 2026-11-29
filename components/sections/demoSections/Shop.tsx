@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/common/Button';
 import { CopyEmailButton } from '@/components/common/CopyEmailButton';
@@ -14,8 +14,35 @@ import { copyText } from '@/lib/copyText';
 import { showToast } from '@/lib/toastStore';
 
 const GUIDE_NOTE = '연타해 보세요. 담는 중에 누른 건 한 번으로 쳐요.';
-const LIKED_NOTE = '아앗 감사합니다!';
+// 좋아요를 켜면 화면 아래 토스트로 잠깐 띄운다 (버튼 아래 안내 줄은 장바구니 안내용으로 남겨 둔다)
+const LIKED_TOAST = '아앗 감사합니다! 💜';
 const ALREADY_IN_CART_NOTE = '이미 담겨 있어요. 메일로 편하게 연락 주세요.';
+
+// 좋아요를 켜면 버튼 가운데에서 작은 하트들이 위쪽 부채꼴로 터져 나간다
+// 왼쪽(-165°)부터 오른쪽(-15°)까지 고르게 나눠 놓고, 거리·크기·기울기를 번갈아 달리해 뭉쳐 보이지 않게 한다
+// (아래쪽으로 퍼지면 '좋아요' 글자와 안내 문구를 가려서 위쪽으로만)
+const BURST_COUNT = 7;
+const BURST_START_ANGLE_DEG = -165;
+const BURST_END_ANGLE_DEG = -15;
+const BURST_DISTANCES_PX = [54, 40]; // 멀리·가까이 번갈아
+const BURST_SIZES_PX = [11, 8]; // 크게·작게 번갈아
+const BURST_TILTS_DEG = [-18, 14, -8, 20]; // 날아가며 살짝 기울기
+
+const BURST_HEARTS = Array.from({ length: BURST_COUNT }, (_, index) => {
+  const angleStep =
+    (BURST_END_ANGLE_DEG - BURST_START_ANGLE_DEG) / (BURST_COUNT - 1);
+  const angleRad =
+    ((BURST_START_ANGLE_DEG + angleStep * index) * Math.PI) / 180;
+  const distance = BURST_DISTANCES_PX[index % BURST_DISTANCES_PX.length];
+  return {
+    x: Math.round(Math.cos(angleRad) * distance),
+    y: Math.round(Math.sin(angleRad) * distance),
+    size: BURST_SIZES_PX[index % BURST_SIZES_PX.length],
+    tilt: BURST_TILTS_DEG[index % BURST_TILTS_DEG.length],
+  };
+});
+// 하트가 한꺼번에 뜨지 않게 하나씩 늦추는 간격
+const BURST_STAGGER_MS = 20;
 
 // 서버에 담기 요청을 보낸 척 기다리는 시간
 const FAKE_REQUEST_MS = 900;
@@ -44,7 +71,9 @@ export function Shop() {
     restart: restartHj,
   } = useHjSequence<HTMLButtonElement>();
   const [isLiked, setIsLiked] = useState(false);
-  // 버튼 아래 한 줄 안내. 좋아요·장바구니가 같은 자리를 함께 쓴다
+  // 좋아요를 켠 횟수. 하트 애니메이션의 key로 써서, 켤 때마다 새로 그려 다시 재생한다
+  const [likeCount, setLikeCount] = useState(0);
+  // 버튼 아래 한 줄 안내 (장바구니 담기 진행 상황)
   const [note, setNote] = useState(GUIDE_NOTE);
 
   const [cartStatus, setCartStatus] = useState<CartStatus>('idle');
@@ -100,7 +129,11 @@ export function Shop() {
   function toggleLike() {
     const nextIsLiked = !isLiked;
     setIsLiked(nextIsLiked);
-    setNote(nextIsLiked ? LIKED_NOTE : GUIDE_NOTE);
+    // 끌 때는 조용히, 켤 때만 고맙다는 토스트와 함께 하트가 튄다
+    if (nextIsLiked) {
+      showToast(LIKED_TOAST);
+      setLikeCount((count) => count + 1);
+    }
   }
 
   return (
@@ -112,26 +145,34 @@ export function Shop() {
       direction='col'
     >
       <div className='grid grid-cols-[150px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-stretch sm:gap-5'>
-        {/* 누르면 첫 표정부터 다시 */}
-        <button
-          ref={hjTargetRef}
-          type='button'
-          aria-label='그림 처음부터 다시 보기'
-          onClick={restartHj}
-          data-track='그림 다시 보기'
-          className='relative col-start-1 row-span-4 row-start-1 aspect-square cursor-pointer overflow-hidden rounded-2xl bg-background-soft sm:row-span-1'
-        >
-          <span className='absolute top-3 left-3 z-10 rounded-lg bg-accent px-2 py-0.5 text-xs font-extrabold text-on-accent'>
-            NEW
-          </span>
-          <HjFigure face={hjFace} />
+        {/* 그림 칸: 버튼 위에 'NEW'·말풍선 글자를 겹쳐 놓는다
+            글자를 버튼 '밖'(형제)에 두는 이유: 버튼 안에 보이는 글자가 있으면 음성으로 "NEW 눌러" 했을 때
+            버튼 이름('그림 처음부터 다시 보기')과 달라 못 찾는다. 겹친 글자는 클릭이 버튼으로 통과되게(pointer-events-none) */}
+        <div className='relative col-start-1 row-span-4 row-start-1 aspect-square sm:row-span-1'>
+          {/* 누르면 첫 표정부터 다시 */}
+          <button
+            ref={hjTargetRef}
+            type='button'
+            aria-label='그림 처음부터 다시 보기'
+            onClick={restartHj}
+            data-track='그림 다시 보기'
+            className='relative size-full cursor-pointer overflow-hidden rounded-2xl bg-background-soft'
+          >
+            <HjFigure face={hjFace} />
+          </button>
           <span
             aria-hidden='true'
-            className='absolute right-2.5 bottom-2.5 rounded-lg bg-white/85 px-2 py-0.5 text-xs font-bold text-[#3a3340]'
+            className='pointer-events-none absolute top-3 left-3 rounded-lg bg-accent px-2 py-0.5 text-xs font-extrabold text-on-accent'
+          >
+            NEW
+          </span>
+          <span
+            aria-hidden='true'
+            className='pointer-events-none absolute right-2.5 bottom-2.5 rounded-lg bg-white/85 px-2 py-0.5 text-xs font-bold text-[#3a3340]'
           >
             {hjCaption}
           </span>
-        </button>
+        </div>
 
         <div className='contents sm:flex sm:flex-col sm:gap-2.5'>
           <p className='col-start-2 row-start-1 text-[13px] font-bold text-foreground-muted'>
@@ -162,13 +203,24 @@ export function Shop() {
 
           <div className='col-span-2 row-start-6 flex gap-2 sm:mt-auto'>
             <Button
-              className='flex-1 aria-pressed:border-accent aria-pressed:text-accent'
+              // relative: 터지는 하트들의 출발점을 버튼 가운데로 잡는다
+              className='relative flex-1 aria-pressed:border-accent aria-pressed:text-accent'
               aria-pressed={isLiked}
               onClick={toggleLike}
               data-track='좋아요 누름'
             >
-              <Heart isFilled={isLiked} />
+              {/* key가 좋아요 켠 횟수라서, 켤 때마다 새로 그려져 애니메이션이 처음부터 다시 돈다
+                  relative: 물결의 가운데를 하트 아이콘에 맞춘다 */}
+              <span key={likeCount} className='relative inline-flex'>
+                <span
+                  className={`inline-flex ${isLiked ? 'motion-safe:animate-heart-pop' : ''}`}
+                >
+                  <Heart isFilled={isLiked} />
+                </span>
+                {isLiked && <HeartRing />}
+              </span>
               좋아요
+              {isLiked && <HeartBurst key={`burst-${likeCount}`} />}
             </Button>
             <Button
               className='flex-1 aria-busy:cursor-progress'
@@ -199,6 +251,50 @@ export function Shop() {
         </div>
       </div>
     </DemoCard>
+  );
+}
+
+// 하트 아이콘 가운데에서 동그란 물결이 지름 40px 원으로 커지며 옅어진다
+function HeartRing() {
+  return (
+    <span
+      aria-hidden='true'
+      className='pointer-events-none absolute top-1/2 left-1/2 -mt-5 -ml-5 size-10 animate-heart-ring rounded-full border-accent motion-reduce:hidden'
+    />
+  );
+}
+
+// 버튼 가운데에서 작은 하트들이 위쪽으로 터졌다가 살짝 떠오르며 사라진다
+// 애니메이션이 끝나면 투명하게 남아 있다가, 다음에 켤 때 key가 바뀌면서 새로 그려진다
+// '동작 줄이기' 설정이면 아예 그리지 않는다(motion-reduce:hidden)
+function HeartBurst() {
+  return (
+    <span
+      aria-hidden='true'
+      className='pointer-events-none absolute top-1/2 left-1/2 text-accent motion-reduce:hidden'
+    >
+      {BURST_HEARTS.map(({ x, y, size, tilt }, index) => (
+        <span
+          key={`${x},${y}`}
+          className='absolute flex animate-heart-burst'
+          style={
+            {
+              // 하트 자기 크기의 절반만큼 당겨서, 하트의 가운데가 출발점에 오게
+              width: size,
+              height: size,
+              marginLeft: -size / 2,
+              marginTop: -size / 2,
+              '--burst-x': `${x}px`,
+              '--burst-y': `${y}px`,
+              '--burst-tilt': `${tilt}deg`,
+              animationDelay: `${index * BURST_STAGGER_MS}ms`,
+            } as CSSProperties
+          }
+        >
+          <Heart isFilled />
+        </span>
+      ))}
+    </span>
   );
 }
 

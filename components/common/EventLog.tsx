@@ -11,11 +11,11 @@ export function EventLog({ events }: EventLogProps) {
   const latestFirst = events.toReversed();
 
   return (
-    // 기록이 길어지면 이 칸 안에서만 스크롤. tabIndex=0: 키보드로도 이 목록에 와서 화살표로 스크롤할 수 있게
+    // 기록이 길어지면 이 칸 안에서만 스크롤(PC는 옆 칸 높이에 맞춰 조금 낮게). tabIndex=0: 키보드로도 이 목록에 와서 화살표로 스크롤할 수 있게
     <ol
       tabIndex={0}
       aria-label='이벤트 기록, 최근 것부터'
-      className='flex max-h-56 flex-col gap-1 overflow-y-auto text-sm'
+      className='flex max-h-56 flex-col gap-1 overflow-y-auto text-sm lg:max-h-48'
     >
       {latestFirst.map(({ id, name, kind, at }) => (
         // 저절로 생긴 기록(페이지 열기·탭 떠남)은 흐리게, 누른 것은 진하게

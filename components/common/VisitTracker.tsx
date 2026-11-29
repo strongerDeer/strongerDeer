@@ -9,6 +9,8 @@ import {
   enterSection,
   getVisitEvents,
   recordScrollDepth,
+  TAB_BACK_EVENT,
+  TAB_LEFT_EVENT,
   trackEvent,
 } from '@/lib/visitStore';
 
@@ -53,7 +55,7 @@ export function VisitTracker() {
     };
 
     const handleVisibilityChange = () => {
-      trackEvent(document.hidden ? '탭을 떠남' : '탭으로 돌아옴', 'page');
+      trackEvent(document.hidden ? TAB_LEFT_EVENT : TAB_BACK_EVENT, 'page');
       // 떠나면 지금 섹션 시간을 멈추고, 돌아오면 보던 섹션부터 다시 센다
       enterSection(document.hidden ? null : activeNavIdRef.current);
     };

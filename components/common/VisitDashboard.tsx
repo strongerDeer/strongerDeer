@@ -7,6 +7,7 @@ import { DashboardPanel } from '@/components/common/DashboardPanel';
 import { EventLog } from '@/components/common/EventLog';
 import { ScrollJourney } from '@/components/common/ScrollJourney';
 import { SectionStayBars } from '@/components/common/SectionStayBars';
+import { VisitEnvironmentList } from '@/components/common/VisitEnvironmentList';
 import { SECTION_NAV } from '@/data/sectionNav';
 import { useNow } from '@/hooks/useNow';
 import { useVisitSummary } from '@/hooks/useVisitSummary';
@@ -66,6 +67,7 @@ function DashboardContent({ onClose }: { onClose: () => void }) {
     sectionStay,
     scrollSamples,
     seenSectionCount,
+    longestSection,
     clickCount,
     deepestDepth,
   } = useVisitSummary(now);
@@ -78,14 +80,23 @@ function DashboardContent({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <div className='p-5'>
+    <div className='p-4'>
       <div className='mb-3 flex items-start justify-between gap-3'>
         <div>
           <h2 id='visit-dashboard-title' className='text-xl font-bold'>
             내 방문 대시보드
           </h2>
-          <p className='mt-0.5 text-sm text-foreground-muted'>
-            이 기록은 이 브라우저 안에서만 계산되고, 어디에도 저장되지 않아요.
+          {/* 한 줄 요약: 숫자보다 먼저 읽히는 문장 */}
+          <p className='mt-0.5 text-sm'>
+            {longestSection ? (
+              <>
+                가장 오래 본 곳은{' '}
+                <b className='text-accent'>{longestSection.label}</b>(
+                {formatDuration(longestSection.stayTime)})이에요.
+              </>
+            ) : (
+              '아직 1초 넘게 머문 섹션이 없어요. 천천히 둘러보세요.'
+            )}
           </p>
         </div>
         <Button size='sm' onClick={onClose}>
@@ -98,33 +109,42 @@ function DashboardContent({ onClose }: { onClose: () => void }) {
           // dt(이름)가 dd(값)보다 먼저 와야 스크린 리더가 '머문 시간 1:23'으로 읽는다. 보이는 순서만 값 → 이름
           <div
             key={label}
-            className='flex flex-col-reverse rounded-tile border border-line bg-background-card p-3'
+            className='flex flex-col-reverse rounded-tile border border-line bg-background-card px-3 py-2.5'
           >
             <dt className='text-xs text-foreground-muted'>{label}</dt>
-            <dd className='text-2xl leading-tight font-extrabold tabular-nums'>
+            <dd className='text-xl leading-tight font-extrabold tabular-nums'>
               {value}
             </dd>
           </div>
         ))}
       </dl>
 
-      {/* 스크롤 여정은 가로로 길어야 읽기 쉬워서 한 줄 전체. 아래 두 칸은 PC에서 나란히, 모바일은 한 줄에 하나 */}
-      <div className='mt-2.5 grid gap-2.5 sm:grid-cols-2'>
+      {/* 스크롤 여정은 가로로 길어야 읽기 쉬워서 한 줄 전체
+          아래 세 칸은 넓은 화면(lg)에서 3칸 나란히 → PC에서 스크롤 없이 한 화면에 들어오게
+          중간 폭은 2칸 + 환경 한 줄 전체, 모바일은 한 줄에 하나 */}
+      <div className='mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3'>
         <DashboardPanel
           title='스크롤 여정'
-          hint='들어온 순간을 0초로, 페이지 어디쯤 있었는지예요. 점은 이벤트예요. 선 위에 올려 보세요.'
-          className='sm:col-span-2'
+          hint='들어온 순간부터 페이지 어디쯤 있었는지예요. 회색 띠는 탭을 떠나 있던 시간(짧게 접음)이에요.'
+          className='sm:col-span-2 lg:col-span-3'
         >
           <ScrollJourney samples={scrollSamples} events={events} now={now} />
         </DashboardPanel>
         <DashboardPanel
           title='섹션별 머문 시간'
-          hint='막대가 없으면 아직 안 지나간 곳이에요.'
+          hint='점은 지금 보는 곳이에요.'
         >
           <SectionStayBars sectionStay={sectionStay} now={now} />
         </DashboardPanel>
         <DashboardPanel title='이벤트 기록' hint='최근 것부터'>
           <EventLog events={events} />
+        </DashboardPanel>
+        <DashboardPanel
+          title='들어온 환경'
+          hint='브라우저가 이미 아는 값만 읽었고, 어디에도 보내지 않아요.'
+          className='sm:col-span-2 lg:col-span-1'
+        >
+          <VisitEnvironmentList />
         </DashboardPanel>
       </div>
     </div>

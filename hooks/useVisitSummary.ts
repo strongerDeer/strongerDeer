@@ -33,9 +33,24 @@ export function useVisitSummary(now: number) {
   );
 
   // 저장은 원래 기록만 하고, 숫자는 그릴 때 계산한다
-  const seenSectionCount = SECTION_NAV.filter(
-    ({ targetId }) => stayTimeOf(sectionStay, targetId, now) >= MIN_SEEN_MS
+  const sectionStays = SECTION_NAV.map(({ label, targetId }) => ({
+    label,
+    stayTime: stayTimeOf(sectionStay, targetId, now),
+  }));
+  const seenSectionCount = sectionStays.filter(
+    ({ stayTime }) => stayTime >= MIN_SEEN_MS
   ).length;
+  // 가장 오래 머문 섹션 (1초 넘게 본 섹션이 하나도 없으면 null)
+  const longestSection = sectionStays.reduce<
+    (typeof sectionStays)[number] | null
+  >(
+    (longest, section) =>
+      section.stayTime >= MIN_SEEN_MS &&
+      section.stayTime > (longest?.stayTime ?? 0)
+        ? section
+        : longest,
+    null
+  );
   const clickCount = events.filter(({ kind }) => kind === 'click').length;
   const deepestDepth = Math.max(0, ...scrollSamples.map(({ depth }) => depth));
 
@@ -44,6 +59,7 @@ export function useVisitSummary(now: number) {
     sectionStay,
     scrollSamples,
     seenSectionCount,
+    longestSection,
     clickCount,
     deepestDepth,
   };
