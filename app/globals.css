@@ -10,7 +10,7 @@
 
   --line: #e6e6ef;
   /* 고른 강조색 원본. 실제로 쓰는 --accent는 여기서 계산 (고대비면 더 진하게) */
-  --accent-base: #615ef0;
+  --accent-base: #5e5bee; /* 배경색(background-soft) 위 글자도 대비 4.5:1이 되게 살짝 진하게 (원래 #615ef0) */
   --accent: var(--accent-base);
   --accent-soft: #efeefe;
 

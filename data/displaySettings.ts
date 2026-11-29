@@ -33,7 +33,7 @@ export const DEFAULT_SETTINGS: DisplaySettings = {
   contrast: 'normal',
   accent: 'purple',
   font: 'sans',
-  customAccent: { color: '#615ef0', textColor: '#ffffff' },
+  customAccent: { color: '#5e5bee', textColor: '#ffffff' },
   radiusScale: 1,
 };
 

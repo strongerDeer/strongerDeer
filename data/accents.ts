@@ -8,7 +8,7 @@ export type Accent = {
 };
 
 export const ACCENTS: Accent[] = [
-  { id: 'purple', name: '퍼플', color: '#615EF0' },
+  { id: 'purple', name: '퍼플', color: '#5E5BEE' },
   { id: 'blue', name: '블루', color: '#1F6FD1' },
   { id: 'green', name: '그린', color: '#0E7F58' },
   { id: 'orange', name: '오렌지', color: '#C2410C' },
