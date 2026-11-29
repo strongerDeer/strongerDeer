@@ -76,7 +76,6 @@ export function Dashboard() {
         type='button'
         onClick={openVisitDashboard}
         data-track='대시보드 미리보기 열기'
-        aria-label='내 방문 대시보드 열기 (실시간 미리보기)'
         className='flex w-full cursor-pointer flex-col gap-3 rounded-2xl border border-transparent bg-background-soft p-4.5 text-left transition hover:border-accent motion-safe:hover:-translate-y-0.5 md:min-h-108'
       >
         <span
@@ -109,8 +108,6 @@ export function Dashboard() {
             ? environmentRows.map(({ icon: Icon, label, value }) => (
                 <span key={label} className={CHIP_CLASS}>
                   <Icon aria-hidden className='size-3.5 shrink-0 text-accent' />
-                  {/* 칩에는 아이콘만 보이니, 화면 낭독기에는 이름도 같이 읽어 준다 */}
-                  <span className='sr-only'>{label}: </span>
                   {/* 좁은 화면에서 잘리지 않게 말줄임 대신 두 줄로 */}
                   <span className='min-w-0 leading-snug break-keep'>
                     {value}
@@ -173,8 +170,11 @@ export function Dashboard() {
           ))}
         </span>
 
+        {/* 버튼 이름 = 이 줄. 미리보기 숫자·칩·막대는 모두 aria-hidden이라 읽히지 않고,
+            눈에 보이는 '눌러서 크게 보기'가 이름에 그대로 들어가야 음성으로 "눌러서 크게 보기 눌러" 해도 찾을 수 있다 */}
         <span className='text-sm font-bold text-accent'>
-          눌러서 크게 보기 →
+          <span className='sr-only'>내 방문 대시보드 실시간 미리보기, </span>
+          눌러서 크게 보기 <span aria-hidden='true'>→</span>
         </span>
       </button>
     </DemoCard>

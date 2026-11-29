@@ -145,26 +145,34 @@ export function Shop() {
       direction='col'
     >
       <div className='grid grid-cols-[150px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-stretch sm:gap-5'>
-        {/* 누르면 첫 표정부터 다시 */}
-        <button
-          ref={hjTargetRef}
-          type='button'
-          aria-label='그림 처음부터 다시 보기'
-          onClick={restartHj}
-          data-track='그림 다시 보기'
-          className='relative col-start-1 row-span-4 row-start-1 aspect-square cursor-pointer overflow-hidden rounded-2xl bg-background-soft sm:row-span-1'
-        >
-          <span className='absolute top-3 left-3 z-10 rounded-lg bg-accent px-2 py-0.5 text-xs font-extrabold text-on-accent'>
-            NEW
-          </span>
-          <HjFigure face={hjFace} />
+        {/* 그림 칸: 버튼 위에 'NEW'·말풍선 글자를 겹쳐 놓는다
+            글자를 버튼 '밖'(형제)에 두는 이유: 버튼 안에 보이는 글자가 있으면 음성으로 "NEW 눌러" 했을 때
+            버튼 이름('그림 처음부터 다시 보기')과 달라 못 찾는다. 겹친 글자는 클릭이 버튼으로 통과되게(pointer-events-none) */}
+        <div className='relative col-start-1 row-span-4 row-start-1 aspect-square sm:row-span-1'>
+          {/* 누르면 첫 표정부터 다시 */}
+          <button
+            ref={hjTargetRef}
+            type='button'
+            aria-label='그림 처음부터 다시 보기'
+            onClick={restartHj}
+            data-track='그림 다시 보기'
+            className='relative size-full cursor-pointer overflow-hidden rounded-2xl bg-background-soft'
+          >
+            <HjFigure face={hjFace} />
+          </button>
           <span
             aria-hidden='true'
-            className='absolute right-2.5 bottom-2.5 rounded-lg bg-white/85 px-2 py-0.5 text-xs font-bold text-[#3a3340]'
+            className='pointer-events-none absolute top-3 left-3 rounded-lg bg-accent px-2 py-0.5 text-xs font-extrabold text-on-accent'
+          >
+            NEW
+          </span>
+          <span
+            aria-hidden='true'
+            className='pointer-events-none absolute right-2.5 bottom-2.5 rounded-lg bg-white/85 px-2 py-0.5 text-xs font-bold text-[#3a3340]'
           >
             {hjCaption}
           </span>
-        </button>
+        </div>
 
         <div className='contents sm:flex sm:flex-col sm:gap-2.5'>
           <p className='col-start-2 row-start-1 text-[13px] font-bold text-foreground-muted'>
