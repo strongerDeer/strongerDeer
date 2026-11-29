@@ -113,9 +113,11 @@ export function BalanceGame() {
                   checked={answers[currentIndex] === 'a'}
                   onPick={pick}
                 />
+                {/* key가 문제 번호라서 다음 문제로 넘어갈 때마다 새로 그려지고, VS가 다시 튀어나온다 */}
                 <span
+                  key={currentIndex}
                   aria-hidden='true'
-                  className='px-[0.12em] text-center text-[26px] leading-none font-black tracking-[-0.06em] italic sm:text-6xl'
+                  className='px-[0.12em] text-center text-[26px] leading-none font-black tracking-[-0.06em] italic motion-safe:animate-vs-pop sm:text-6xl'
                 >
                   <span className='text-info'>V</span>
                   <span className='text-accent'>S</span>

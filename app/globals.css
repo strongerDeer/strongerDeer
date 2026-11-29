@@ -257,6 +257,161 @@ body {
       opacity: 0;
     }
   }
+
+  /* ── 작은 인터랙션 ──
+     쓰는 쪽에서 motion-safe:animate-… 로 붙여서 '동작 줄이기' 설정이면 아예 안 움직이게 한다
+     다시 재생하고 싶으면 요소의 key를 바꿔 새로 그리게 한다 (같은 요소에 같은 애니메이션은 다시 안 돈다) */
+
+  /* 밸런스 게임 VS: 작게 시작해서 살짝 넘치게 커졌다가 제자리 (cubic-bezier 1.6 = 튕김) */
+  --animate-vs-pop: vs-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  @keyframes vs-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* 좋아요 하트: 작아졌다가 크게 부풀고 원래 크기로 */
+  --animate-heart-pop: heart-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+  @keyframes heart-pop {
+    0% {
+      transform: scale(0.6);
+    }
+    50% {
+      transform: scale(1.45);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* 좋아요 작은 하트들: 가운데서 튀어나와 (--burst-x, --burst-y)까지 퍼지고
+     잠깐 머문 뒤 12px 더 떠오르며 사라진다 (퍼지는 건 빠르게, 사라지는 건 천천히) */
+  --animate-heart-burst: heart-burst 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  @keyframes heart-burst {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.2);
+    }
+    15% {
+      opacity: 1;
+    }
+    55% {
+      opacity: 1;
+      transform: translate(var(--burst-x), var(--burst-y)) scale(1)
+        rotate(var(--burst-tilt));
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--burst-x), calc(var(--burst-y) - 12px))
+        scale(0.6) rotate(var(--burst-tilt));
+    }
+  }
+
+  /* 좋아요 물결: 테두리 굵은 작은 원이 커지면서 테두리가 얇아지고 옅어진다 */
+  --animate-heart-ring: heart-ring 0.5s ease-out both;
+  @keyframes heart-ring {
+    from {
+      opacity: 0.7;
+      transform: scale(0.2);
+      border-width: 8px;
+    }
+    to {
+      opacity: 0;
+      transform: scale(1);
+      border-width: 1px;
+    }
+  }
+
+  /* 팀 아이콘 춤 3종: 흔들기 · 통통 튀기 · 쑥 자라기 */
+  --animate-wiggle: wiggle 0.9s ease;
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: none;
+    }
+    15% {
+      transform: translateY(-3px) rotate(-14deg);
+    }
+    30% {
+      transform: translateY(2px) rotate(12deg);
+    }
+    45% {
+      transform: translateY(-3px) rotate(-10deg);
+    }
+    60% {
+      transform: translateY(1px) rotate(8deg);
+    }
+    75% {
+      transform: rotate(-4deg);
+    }
+  }
+
+  --animate-bounce-once: bounce-once 0.9s ease;
+  @keyframes bounce-once {
+    0%,
+    70%,
+    100% {
+      transform: none;
+    }
+    20% {
+      transform: translateY(-8px) scale(1.15);
+    }
+    40% {
+      transform: translateY(0) scale(0.92, 1.08);
+    }
+    55% {
+      transform: translateY(-4px) scale(1.05);
+    }
+  }
+
+  --animate-grow-in: grow-in 1s ease;
+  @keyframes grow-in {
+    0% {
+      transform: scale(0.3);
+    }
+    50% {
+      transform: scale(1.25) rotate(-8deg);
+    }
+    70% {
+      transform: scale(0.95) rotate(6deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  /* page0127 광고: 아이콘이 둥실 떠 있음 (끝없이 반복) */
+  --animate-float: float 5s ease-in-out infinite;
+  @keyframes float {
+    50% {
+      transform: translateY(-6%) rotate(2deg);
+    }
+  }
+
+  /* page0127 광고: 단어 3개가 2.5초씩 차례로 아래에서 올라와 위로 빠짐
+     한 바퀴 7.5초 중 앞 1/3만 보이고, 단어마다 2.5초씩 늦게 시작해 겹치지 않는다 */
+  --animate-word-rotate: word-rotate 7.5s infinite both;
+  @keyframes word-rotate {
+    0% {
+      opacity: 0;
+      transform: translateY(60%);
+    }
+    6%,
+    30% {
+      opacity: 1;
+      transform: none;
+    }
+    36%,
+    100% {
+      opacity: 0;
+      transform: translateY(-60%);
+    }
+  }
 }
 
 /* 인트로가 스크롤에 따라 어두운 색으로 섞임. --intro-dark(0~1)는 JS가 넣음 */
