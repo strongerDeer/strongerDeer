@@ -54,7 +54,7 @@ export function Dashboard() {
         onClick={openVisitDashboard}
         data-track='대시보드 미리보기 열기'
         aria-label='내 방문 대시보드 열기 (실시간 미리보기)'
-        className='flex w-full cursor-pointer flex-col gap-3 rounded-2xl border border-transparent bg-background-soft p-4.5 text-left transition hover:border-accent motion-safe:hover:-translate-y-0.5'
+        className='flex w-full cursor-pointer flex-col gap-3 rounded-2xl border border-transparent bg-background-soft p-4.5 text-left transition hover:border-accent motion-safe:hover:-translate-y-0.5 md:min-h-108'
       >
         <span
           aria-hidden='true'
@@ -81,23 +81,34 @@ export function Dashboard() {
         </span>
 
         {/* 섹션별 머문 시간을 세로 막대로 작게. 1초 이상 본 섹션만 색을 칠한다 */}
-        <span aria-hidden='true' className='flex h-12 items-end gap-1'>
-          {stayTimes.map((stayTime, index) => {
-            const hasStayed = stayTime >= MIN_SEEN_MS;
-            const heightPercent = Math.max(
-              MIN_BAR_PERCENT,
-              (stayTime / scaleMs) * 100
-            );
-            return (
-              <span
-                key={SECTION_NAV[index].targetId}
-                style={{
-                  height: `${hasStayed ? heightPercent : MIN_BAR_PERCENT}%`,
-                }}
-                className={`flex-1 rounded-t-[3px] transition-[height] ${hasStayed ? 'bg-accent' : 'bg-line'}`}
-              />
-            );
-          })}
+        <span
+          aria-hidden='true'
+          className='flex justify-between text-xs text-foreground-muted'
+        >
+          <span>섹션별 머문 시간</span>
+          <span>막대 끝 = {formatDuration(scaleMs)}</span>
+        </span>
+        {/* PC에서는 다른 카드와 높이를 맞추느라 남는 공간을 막대 칸이 채운다(flex-1)
+            막대 높이 %가 이 칸 높이를 기준으로 잡히도록, 막대 줄은 absolute로 칸에 꽉 채운다 */}
+        <span aria-hidden='true' className='relative -mt-1 min-h-16 flex-1'>
+          <span className='absolute inset-0 flex items-end gap-1 border-t border-dashed border-line'>
+            {stayTimes.map((stayTime, index) => {
+              const hasStayed = stayTime >= MIN_SEEN_MS;
+              const heightPercent = Math.max(
+                MIN_BAR_PERCENT,
+                (stayTime / scaleMs) * 100
+              );
+              return (
+                <span
+                  key={SECTION_NAV[index].targetId}
+                  style={{
+                    height: `${hasStayed ? heightPercent : MIN_BAR_PERCENT}%`,
+                  }}
+                  className={`flex-1 rounded-t-[3px] transition-[height] ${hasStayed ? 'bg-accent' : 'bg-line'}`}
+                />
+              );
+            })}
+          </span>
         </span>
 
         <span className='text-sm font-bold text-accent'>
