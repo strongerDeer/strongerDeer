@@ -7,6 +7,7 @@ import { DashboardPanel } from '@/components/common/DashboardPanel';
 import { EventLog } from '@/components/common/EventLog';
 import { ScrollJourney } from '@/components/common/ScrollJourney';
 import { SectionStayBars } from '@/components/common/SectionStayBars';
+import { VisitEnvironmentList } from '@/components/common/VisitEnvironmentList';
 import { SECTION_NAV } from '@/data/sectionNav';
 import { useNow } from '@/hooks/useNow';
 import { useVisitSummary } from '@/hooks/useVisitSummary';
@@ -125,6 +126,13 @@ function DashboardContent({ onClose }: { onClose: () => void }) {
         </DashboardPanel>
         <DashboardPanel title='이벤트 기록' hint='최근 것부터'>
           <EventLog events={events} />
+        </DashboardPanel>
+        <DashboardPanel
+          title='들어온 환경'
+          hint='브라우저가 이미 알고 있는 값만 읽었어요. 어디에도 보내지 않아요.'
+          className='sm:col-span-2'
+        >
+          <VisitEnvironmentList />
         </DashboardPanel>
       </div>
     </div>
