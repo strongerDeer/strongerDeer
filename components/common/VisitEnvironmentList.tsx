@@ -53,18 +53,21 @@ export function VisitEnvironmentList() {
   return (
     <dl className='grid grid-cols-2 gap-x-4 gap-y-2.5 md:grid-cols-3 lg:grid-cols-1 lg:gap-y-2'>
       {rows.map(({ icon: Icon, label, value }) => (
-        <div key={label} className='flex items-start gap-2.5'>
-          <Icon
-            aria-hidden='true'
-            className='mt-0.5 size-4 shrink-0 text-accent'
-          />
-          {/* 좁은 칸(PC 3칸 배치)에서는 이름 | 값을 한 줄로 놓아 높이를 줄인다 */}
-          <div className='min-w-0 lg:flex lg:flex-1 lg:items-baseline lg:gap-2'>
-            <dt className='text-xs text-foreground-muted lg:w-16 lg:shrink-0'>
-              {label}
-            </dt>
-            <dd className='text-sm font-bold break-words'>{value}</dd>
-          </div>
+        // <dl> 안에는 <div>로 묶은 dt·dd 한 쌍만 둘 수 있다 (사이에 다른 div를 끼우면 규칙 위반)
+        // 그래서 아이콘은 dt 안에 넣고, 왼쪽 여백(pl-6.5) 자리에 absolute로 띄운다
+        // 좁은 칸(PC 3칸 배치)에서는 이름 | 값을 한 줄로 놓아 높이를 줄인다
+        <div
+          key={label}
+          className='relative min-w-0 pl-6.5 lg:flex lg:items-baseline lg:gap-2'
+        >
+          <dt className='text-xs text-foreground-muted lg:w-16 lg:shrink-0'>
+            <Icon
+              aria-hidden='true'
+              className='absolute top-0.5 left-0 size-4 text-accent'
+            />
+            {label}
+          </dt>
+          <dd className='text-sm font-bold break-words'>{value}</dd>
         </div>
       ))}
     </dl>
